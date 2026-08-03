@@ -1,0 +1,11 @@
+# Dependencies
+node_modules
+
+# Production build
+dist
+
+# OS & Environment Metadata
+.DS_Store
+__MACOSX
+*.local
+.env
