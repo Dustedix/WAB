@@ -4,6 +4,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "start": "run-all.bat",
+    "dev:backend": "cd backend && dotnet run",
+    "dev:web": "cd web && npm run dev",
+    "dev:tv": "cd tv-display && npm run dev",
+    "dev:mobile": "cd mobile && npx expo start --lan",
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
