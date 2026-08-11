@@ -1,0 +1,18 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Debug",
+      "Microsoft.AspNetCore": "Information",
+      "Microsoft.EntityFrameworkCore": "Information"
+    }
+  },
+  "ConnectionStrings": {
+    "WabDb": "GANTI_INI — lihat README.md di Infrastructure/Data/ untuk cara pengisian",
+    "SdmsDb": "GANTI_INI — isi hanya jika SDMS integration sudah aktif"
+  },
+  "DbConnection": {
+    "CommandTimeoutSeconds": 30,
+    "MaxRetryCount": 3,
+    "MaxRetryDelaySeconds": 5
+  }
+}

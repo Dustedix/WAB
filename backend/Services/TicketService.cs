@@ -2,18 +2,14 @@ using WAB.Backend.Models;
 
 namespace WAB.Backend.Services;
 
-/// <summary>
-/// In-memory implementation of ITicketService.
-/// All business logic for the service ticket lifecycle lives here.
-/// </summary>
 public class TicketService : ITicketService
 {
     private static readonly List<ServiceTicket> _tickets = new();
-    private static int _queueCounter = 0;
+    private static int _walkInCounter = 0;
+    private static int _bookingCounter = 0;
 
     public IReadOnlyList<ServiceTicket> GetAll()
     {
-        // Mark overdue tickets before returning
         foreach (var ticket in _tickets)
         {
             if (ticket.SaTargetFinishTime.HasValue
@@ -37,8 +33,32 @@ public class TicketService : ITicketService
         string? queueNumber = null;
         if (request.ArrivalPurpose == ArrivalPurpose.Service)
         {
-            _queueCounter++;
-            queueNumber = $"W-{_queueCounter:D3}";
+            if (!string.IsNullOrEmpty(request.SdmsBookingId))
+            {
+                queueNumber = request.SdmsBookingId.StartsWith("B-", StringComparison.OrdinalIgnoreCase)
+                    ? request.SdmsBookingId.ToUpper()
+                    : $"B-{request.SdmsBookingId}";
+            }
+            else
+            {
+                _walkInCounter++;
+                queueNumber = $"W-{_walkInCounter:D3}";
+            }
+        }
+
+        var checkInTime = DateTime.UtcNow;
+        bool isPriority = false;
+        if (!string.IsNullOrEmpty(request.SdmsBookingId))
+        {
+            if (request.BookingCreatedAt.HasValue)
+            {
+                isPriority = (checkInTime.Date - request.BookingCreatedAt.Value.Date).TotalDays >= 1;
+            }
+            else
+            {
+                // Default fallback: unless marked SAMEDAY/B-004, existing bookings are assumed H-1
+                isPriority = request.SdmsBookingId != "B-004" && !request.SdmsBookingId.Contains("SAMEDAY");
+            }
         }
 
         var ticket = new ServiceTicket
@@ -48,13 +68,15 @@ public class TicketService : ITicketService
             QueueNumber = queueNumber,
             ArrivalPurpose = request.ArrivalPurpose,
             SdmsBookingId = request.SdmsBookingId,
+            BookingCreatedAt = request.BookingCreatedAt,
+            IsPriorityBooking = isPriority,
             LicensePlate = request.LicensePlate.ToUpper(),
-            CustomerName = "Diisi oleh SA di WAB",
-            CustomerPhone = "-",
+            CustomerName = "",
+            CustomerPhone = "",
             VehicleModel = request.VehicleModel,
             ServiceType = request.ServiceType,
             Status = TicketStatus.CheckedIn,
-            CheckInTime = DateTime.UtcNow
+            CheckInTime = checkInTime
         };
 
         _tickets.Add(ticket);
@@ -80,8 +102,16 @@ public class TicketService : ITicketService
 
         if (request.NewPurpose == ArrivalPurpose.Service && string.IsNullOrEmpty(ticket.QueueNumber))
         {
-            _queueCounter++;
-            ticket.QueueNumber = $"W-{_queueCounter:D3}";
+            if (!string.IsNullOrEmpty(ticket.SdmsBookingId))
+            {
+                _bookingCounter++;
+                ticket.QueueNumber = $"B-{_bookingCounter:D3}";
+            }
+            else
+            {
+                _walkInCounter++;
+                ticket.QueueNumber = $"W-{_walkInCounter:D3}";
+            }
         }
 
         return ticket;
@@ -130,7 +160,7 @@ public class TicketService : ITicketService
         return ticket;
     }
 
-    public ServiceTicket? UpdateStatus(WorkshopStatusRequest request)
+    public TicketUpdateResult? UpdateStatus(WorkshopStatusRequest request)
     {
         var ticket = GetById(request.TicketId);
         if (ticket is null) return null;
@@ -142,8 +172,9 @@ public class TicketService : ITicketService
             || request.Status == TicketStatus.CheckedOut)
         {
             ticket.ServiceFinishTime = DateTime.UtcNow;
+            return new TicketUpdateResult(ticket, TicketBroadcastEvent.TicketCompleted);
         }
 
-        return ticket;
+        return new TicketUpdateResult(ticket, TicketBroadcastEvent.WorkshopStatusUpdated);
     }
 }

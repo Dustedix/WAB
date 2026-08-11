@@ -79,16 +79,14 @@ public class TicketsController : ControllerBase
     [HttpPost("/api/workshop/status")]
     public async Task<IActionResult> UpdateStatus([FromBody] WorkshopStatusRequest request)
     {
-        var ticket = _ticketService.UpdateStatus(request);
-        if (ticket is null) return NotFound(new { Message = "Ticket not found" });
+        var result = _ticketService.UpdateStatus(request);
+        if (result is null) return NotFound(new { Message = "Ticket not found" });
 
-        if (request.Status is TicketStatus.ServiceCompleted
-            or TicketStatus.HandoverCompleted
-            or TicketStatus.CheckedOut)
-            await _hubContext.Clients.All.ticketCompleted(ticket);
+        if (result.BroadcastEvent == TicketBroadcastEvent.TicketCompleted)
+            await _hubContext.Clients.All.ticketCompleted(result.Ticket);
         else
-            await _hubContext.Clients.All.workshopStatusUpdated(ticket);
+            await _hubContext.Clients.All.workshopStatusUpdated(result.Ticket);
 
-        return Ok(ticket);
+        return Ok(result.Ticket);
     }
 }

@@ -6,7 +6,8 @@ public record CheckInRequest(
     string VehicleModel,
     string ServiceType,
     ArrivalPurpose ArrivalPurpose,
-    string? CategoryPassComm
+    string? CategoryPassComm,
+    DateTime? BookingCreatedAt = null
 );
 
 public record ChangePurposeRequest(

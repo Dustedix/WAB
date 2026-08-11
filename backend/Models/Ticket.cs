@@ -21,6 +21,14 @@ public enum TicketStatus
     CheckedOut
 }
 
+public enum TicketBroadcastEvent
+{
+    WorkshopStatusUpdated,
+    TicketCompleted
+}
+
+public record TicketUpdateResult(ServiceTicket Ticket, TicketBroadcastEvent BroadcastEvent);
+
 public class ServiceTicket
 {
     public Guid TicketId { get; set; } = Guid.NewGuid();
@@ -28,9 +36,12 @@ public class ServiceTicket
     public string? QueueNumber { get; set; }
     public ArrivalPurpose ArrivalPurpose { get; set; } = ArrivalPurpose.Service;
     public string? SdmsBookingId { get; set; }
+    public DateTime? BookingCreatedAt { get; set; }
+    public bool IsPriorityBooking { get; set; } = false;
+    public int PriorityCallOrder { get; set; } = 0;
     public string LicensePlate { get; set; } = string.Empty;
-    public string CustomerName { get; set; } = "Diisi oleh SA di WAB";
-    public string CustomerPhone { get; set; } = "-";
+    public string CustomerName { get; set; } = string.Empty;
+    public string CustomerPhone { get; set; } = string.Empty;
     public string VehicleModel { get; set; } = string.Empty;
     public string CategoryPassComm { get; set; } = "Passenger";
     public string ServiceType { get; set; } = "General Repair";
