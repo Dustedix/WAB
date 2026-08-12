@@ -13,37 +13,40 @@
 # Install dependencies
 cd web && npm install && cd ..
 cd mobile && npm install && cd ..
-cd tv-display && npm install && cd ..
 ```
 
 ---
 
-## Cara Menjalankan
+## Cara Menjalankan (macOS)
 
-Jalankan di terminal terpisah:
+### Opsi A: Sekaligus Otomatis (Master Launcher)
+Jalankan di root project:
+```bash
+./run-all.sh
+```
+*(Script ini akan membuka 3 window Terminal baru secara otomatis untuk Backend, Web, dan Mobile).*
 
-### 1. Backend API
+---
+
+### Opsi B: Manual per Terminal
+
+Jalankan di 3 tab/window Terminal terpisah:
+
+#### 1. Backend API
 ```bash
 cd backend
 dotnet run
 ```
 `http://localhost:5000`
 
-### 2. Web Dashboard
+#### 2. Web Dashboard (termasuk TV Display)
 ```bash
 cd web
 npm run dev
 ```
 `http://localhost:5173`
 
-### 3. TV Display
-```bash
-cd tv-display
-npm run dev
-```
-`http://localhost:5174`
-
-### 4. Mobile App
+#### 3. Mobile App
 ```bash
 cd mobile
 npm run dev
