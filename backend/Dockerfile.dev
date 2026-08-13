@@ -1,0 +1,16 @@
+# Development Dockerfile for .NET 10 API
+FROM mcr.microsoft.com/dotnet/sdk:10.0
+WORKDIR /src
+
+# Copy project files and restore dependencies
+COPY ["WAB.Backend.csproj", "./"]
+RUN dotnet restore "WAB.Backend.csproj"
+
+COPY . .
+
+ENV ASPNETCORE_ENVIRONMENT=Development
+ENV ASPNETCORE_URLS=http://+:5000
+EXPOSE 5000
+
+# Use dotnet watch for hot-reloading C# changes
+CMD ["dotnet", "watch", "run", "--non-interactive"]
